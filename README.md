@@ -151,6 +151,7 @@ minimal-diff/
 ├── README.md
 ├── skills/
 │   └── minimal-diff/
+│       ├── LICENSE
 │       ├── SKILL.md
 │       └── references/
 │           └── integrations/
@@ -189,7 +190,7 @@ npx skills update minimal-diff -p
 npx skills remove minimal-diff
 ```
 
-Use `-g` para gerenciar instalações globais. Instalações fixadas em uma tag devem ser atualizadas explicitamente para outra versão. O diretório `skills/minimal-diff/` contém somente o núcleo e os adapters; testes e evals não integram o pacote instalado.
+Use `-g` para gerenciar instalações globais. Instalações fixadas em uma tag devem ser atualizadas explicitamente para outra versão. O diretório `skills/minimal-diff/` contém somente o núcleo, os adapters e a licença; testes e evals não integram o pacote instalado.
 
 #### Instalação manual (sem Node.js)
 
@@ -640,6 +641,10 @@ Para integração, repita o mesmo cenário em um projeto de teste com o workflow
 | Múltiplos workflows / adapter indisponível | Apenas referência pertinente consultada; fallback ao núcleo e limitação informada quando necessário. |
 
 Confirme o acesso às referências pelo histórico de ferramentas, não pela declaração do agente. Os evals exigem execução em um agente real e revisão dos resultados; não são executados automaticamente pela CI e ainda não constituem um benchmark de eficácia.
+
+### Versionamento e releases
+
+As versões estáveis seguem [SemVer](https://semver.org/). A partir de um commit na `main` com o assunto `chore(release): vX.Y.Z` e as notas da versão no corpo, a CI executa as validações e, somente após sucesso, cria a tag Git anotada e publica a GitHub Release correspondente. Tags publicadas não são reescritas.
 
 ## Limitações e garantias
 

@@ -29,6 +29,9 @@ class StructureTests(unittest.TestCase):
                 self.assertTrue((SKILL / path).is_file())
                 self.assertIn(f"](skills/minimal-diff/{path})", readme)
 
+    def test_distribution_license(self):
+        self.assertEqual((ROOT / "LICENSE").read_bytes(), (SKILL / "LICENSE").read_bytes())
+
     def test_readme_mirror(self):
         skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
