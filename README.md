@@ -8,13 +8,13 @@
 
 > Menor diff. Menor complexidade. Mesmo requisito atendido.
 
-Minimal Diff é uma política de implementação minimalista, independente de linguagem, framework, arquitetura, IDE ou agente de IA. Seu objetivo não é simplesmente escrever menos código, mas produzir o **menor diff funcionalmente correto, seguro, suficiente e coerente com o código existente**.
+Minimal Diff é uma política de minimização de complexidade, da especificação à revisão, independente de linguagem, framework, arquitetura, IDE ou agente de IA. Seu objetivo não é simplesmente escrever menos código, mas produzir o **menor diff funcionalmente correto, seguro, suficiente e coerente com o código existente**.
 
 ## O problema
 
 Grande parte do problema das ferramentas de desenvolvimento orientadas por IA está no fato de que elas confundem capacidade de implementação com necessidade de implementação. Recebem uma solicitação pontual e acabam criando abstrações, interfaces, serviços, métodos auxiliares, configurações e testes que extrapolam completamente o escopo original.
 
-Minimal Diff funciona como um mecanismo de contenção desse comportamento. A skill orienta a implementação de features, correções de bugs, manutenção e refatorações pontuais, limitando as mudanças ao que é comprovadamente necessário.
+Minimal Diff funciona como um mecanismo de contenção desse comportamento. A skill orienta a especificação, o planejamento, a implementação e a revisão de features, correções de bugs, manutenção e refatorações pontuais, limitando as mudanças ao que é comprovadamente necessário.
 
 **Complexidade adicional exige justificativa técnica concreta.**
 
@@ -37,7 +37,7 @@ A skill exige justificativa para adicionar complexidade, e não para evitá-la.
 
 ## Como funciona
 
-Antes de escrever código, o agente deve compreender o comportamento existente e identificar a menor superfície de alteração possível.
+Antes de escrever código, o agente deve compreender o comportamento existente e identificar a menor superfície de alteração possível. O fluxo abaixo representa a implementação; em workflows ativos, a skill também atua nas etapas anteriores, sem reiniciá-las.
 
 ```mermaid
 flowchart TD
@@ -254,7 +254,7 @@ Os controles se encaixam nas etapas existentes; não são um workflow paralelo n
 | [GitHub Spec Kit](references/integrations/spec-kit.md) | Constituição, spec, plan, tasks, analyze e implement. |
 | [Superpowers](references/integrations/superpowers.md) | Brainstorming, planos, TDD, execução delegada e revisão. |
 
-Exemplo de uso em um workflow existente:
+Invoque a skill desde a especificação ou na etapa atual de um workflow existente, sem iniciar um segundo fluxo. Exemplo:
 
 ```text
 Aplique minimal-diff à etapa atual deste workflow.
