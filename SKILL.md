@@ -5,7 +5,8 @@ description: >
   menor diff funcionalmente correto possível. Previne overengineering,
   duplicação, abstrações prematuras, alterações fora do escopo, regressões e
   complexidade acidental. Utilize durante tarefas de implementação, manutenção,
-  correção de bugs e refatorações pontuais.
+  correção de bugs, refatorações pontuais, especificação, planejamento e revisão.
+  Adapta-se a workflows ativos como Kiro, GitHub Spec Kit e Superpowers.
 ---
 
 # Minimal Diff
@@ -48,6 +49,39 @@ Não presuma requisitos que não foram informados.
 
 Quando uma ambiguidade material afetar a implementação, solicite esclarecimento antes de tomar decisões irreversíveis.
 
+### 3.1. Workflow Discovery
+
+Identifique a etapa e o workflow efetivamente ativos a partir da solicitação, do contexto da sessão e dos artefatos relacionados à tarefa. A presença de diretórios ou skills instaladas, isoladamente, não comprova que um workflow está ativo.
+
+Carregue somente a referência correspondente, com caminho relativo à raiz desta skill:
+
+- Kiro Specs: [kiro.md](references/integrations/kiro.md).
+- GitHub Spec Kit: [spec-kit.md](references/integrations/spec-kit.md).
+- Superpowers: [superpowers.md](references/integrations/superpowers.md).
+
+Se não houver workflow ativo, utilize apenas este núcleo (standalone). Para workflows não contemplados, aplique as regras universais aos artefatos equivalentes. Se houver múltiplos frameworks, identifique o que conduz a etapa atual; carregue outra referência somente se a tarefa realmente depender dela. Não adivinhe o contexto nem inicialize um framework para descobri-lo.
+
+As referências complementam este núcleo, sem substituir as instruções obrigatórias do projeto. Se uma referência não estiver acessível, use as regras universais e informe a limitação.
+
+### 3.2. Controles por etapa
+
+Aplique somente os controles pertinentes à etapa atual, dentro do workflow existente:
+
+- **Scope Gate:** relacione cada requisito à solicitação original ou a uma restrição indispensável; identifique escopo especulativo antes de consolidar a especificação.
+- **Complexity Gate:** confronte decisões arquiteturais e tarefas com os requisitos; prefira estruturas existentes e elimine propostas sem necessidade demonstrável.
+- **Implementation Gate:** execute apenas as tarefas pertinentes e aplique as seções 4 a 10.
+- **Minimal Diff Gate:** aplique a seção 11 antes da entrega, inclusive sobre artefatos modificados pela tarefa.
+
+Não reinicie etapas concluídas, regenere artefatos válidos, duplique revisões ou crie documentos, hooks ou checklists apenas para aplicar estes controles.
+
+Preserve requisitos aprovados, invariantes, testes e etapas obrigatórias. Em caso de conflito material entre a política e um requisito ou plano aprovado, exponha o conflito e proponha uma simplificação para aprovação; não altere o contrato silenciosamente nem ignore uma obrigação.
+
+### 3.3. Execução delegada
+
+Se o workflow já utilizar subagentes, transmita a cada um o escopo, critérios de aceitação e as restrições pertinentes deste núcleo, incluindo a referência ativa quando necessária. Não crie subagentes apenas para aplicar esta skill.
+
+Revise as mudanças delegadas e o diff integrado para identificar duplicações, conflitos e alterações fora do escopo. A responsabilidade pela validação final permanece com o agente que coordena a tarefa.
+
 ## 4. Disciplina de escopo
 
 Cada alteração deve estar diretamente relacionada a:
@@ -58,6 +92,8 @@ Cada alteração deve estar diretamente relacionada a:
 - Uma validação ou teste necessário para demonstrar sua correção.
 
 Qualquer alteração que não se enquadre nesses critérios deve ser excluída.
+
+Mantenha a rastreabilidade entre intenção, requisitos, tarefas e alterações. Utilize identificadores existentes quando disponíveis; não invente IDs nem gere uma matriz de rastreabilidade apenas para cumprir esta regra.
 
 Problemas preexistentes e melhorias não relacionadas devem ser reportados separadamente, nunca corrigidos silenciosamente.
 

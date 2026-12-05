@@ -141,19 +141,25 @@ A skill utiliza o formato aberto [Agent Skills](https://agentskills.io/specifica
 
 ```text
 minimal-diff/
+├── LICENSE
 ├── README.md
-└── SKILL.md
+├── SKILL.md
+└── references/
+    └── integrations/
+        ├── kiro.md
+        ├── spec-kit.md
+        └── superpowers.md
 ```
 
-Sem scripts, dependências externas de execução, templates, subagentes ou configurações específicas de determinada ferramenta. Seria contraditório criar uma skill contra overengineering utilizando uma arquitetura desnecessariamente complexa.
+Sem scripts, dependências externas de execução, templates, subagentes próprios ou configurações obrigatórias de ferramentas. O núcleo é a fonte de verdade; as três referências Markdown contêm apenas instruções específicas de cada workflow.
 
 ### Instalação
 
 1. Clone ou baixe este repositório.
-2. Copie o arquivo `SKILL.md` para um diretório chamado `minimal-diff` na localização de skills indicada pelo seu agente. Consulte a documentação do ambiente para descobrir o diretório global ou de projeto apropriado.
+2. Copie `SKILL.md` e o diretório `references/` (preservando sua estrutura) para um diretório chamado `minimal-diff` na localização de skills indicada pelo seu agente. Consulte a documentação do ambiente para descobrir o diretório global ou de projeto apropriado.
 3. Inicie ou recarregue a sessão do agente, caso necessário, e invoque a skill pelo nome ou pelo mecanismo de descoberta do ambiente.
 
-Em ambientes que não suportam Agent Skills, forneça o conteúdo de [`SKILL.md`](./SKILL.md) diretamente como instruções do agente ou contexto da tarefa. Não há um comando de instalação ou caminho universal para todos os agentes.
+Em ambientes que não suportam Agent Skills, forneça o conteúdo de [`SKILL.md`](./SKILL.md) diretamente como instruções do agente ou contexto da tarefa. Forneça também a referência correspondente quando houver um workflow ativo e o agente não conseguir ler arquivos relativos. Não há um comando de instalação ou caminho universal para todos os agentes.
 
 ### Uso
 
@@ -184,16 +190,16 @@ A skill foi estruturada sem dependência de ferramentas específicas, permitindo
 | GitHub Copilot | Agent Skill, em ambientes com suporte ao formato. |
 | Gemini CLI | Agent Skill, em ambientes com suporte ao formato. |
 | OpenCode | Agent Skill, em ambientes com suporte ao formato. |
-| Kiro | Skill, instruções ou steering, conforme o suporte do ambiente. |
-| GitHub Spec Kit | Restrição durante a implementação. |
-| Superpowers | Restrição durante a execução e revisão. |
+| Kiro | [Integração com Specs e Steering](references/integrations/kiro.md). |
+| GitHub Spec Kit | [Integração com requisitos, planejamento e execução](references/integrations/spec-kit.md). |
+| Superpowers | [Integração com skills, TDD e subagentes](references/integrations/superpowers.md). |
 | Outros agentes | Instruções fornecidas diretamente no contexto. |
 
 A tabela descreve formas de integração pretendidas, não uma matriz de testes de compatibilidade. A portabilidade das instruções não garante que todos os agentes reconheçam automaticamente o arquivo ou obedeçam integralmente às regras. Essa é uma limitação inerente às instruções probabilísticas de modelos de IA.
 
 ### Integração com ferramentas de especificação
 
-Minimal Diff não é uma metodologia concorrente de Kiro, GitHub Spec Kit ou Superpowers. É uma **política transversal de implementação**, aplicável independentemente da metodologia escolhida.
+Minimal Diff não é uma metodologia concorrente de Kiro, GitHub Spec Kit ou Superpowers. É uma **política transversal de minimização de complexidade**, aplicável independentemente da metodologia escolhida.
 
 ```mermaid
 flowchart TD
@@ -211,7 +217,52 @@ flowchart TD
     R --> D["Diff mínimo e funcionalmente correto — Pronto para revisão técnica"]
 ```
 
-O planejamento define **o que** deve ser implementado. O agente executa a tarefa. Minimal Diff restringe **como** ela deve ser implementada e revisada, sem eliminar requisitos explícitos da especificação.
+O planejamento define **o que** deve ser implementado. O agente executa a tarefa. Minimal Diff avalia **quanto realmente precisa ser feito**, desde a especificação até a revisão, sem eliminar requisitos aprovados.
+
+### Workflow-Aware Architecture
+
+O núcleo identifica o workflow e a etapa ativos, carregando a referência pertinente sob demanda (*Progressive Disclosure*). Em modo standalone, nenhuma integração é necessária. Diretórios ou skills instaladas não são prova de ativação.
+
+```mermaid
+flowchart TD
+    C["SKILL.md — núcleo universal"] --> W{"Workflow ativo?"}
+    W -->|Nenhum| N["Standalone — apenas núcleo"]
+    W -->|Kiro| K["kiro.md"]
+    W -->|Spec Kit| S["spec-kit.md"]
+    W -->|Superpowers| U["superpowers.md"]
+    W -->|Outro| O["Núcleo + artefatos equivalentes"]
+    N --> G["Controles da etapa atual"]
+    K --> G
+    S --> G
+    U --> G
+    O --> G
+    G --> D["Minimal Diff Gate antes da entrega"]
+```
+
+| Controle | Objetivo |
+| --- | --- |
+| Scope Gate | Rastrear requisitos à intenção original e evitar escopo especulativo. |
+| Complexity Gate | Evitar arquitetura e tarefas sem necessidade demonstrável. |
+| Implementation Gate | Implementar apenas o necessário, reutilizando o código existente. |
+| Minimal Diff Gate | Auditar a necessidade de cada alteração e revalidar o resultado. |
+
+Os controles se encaixam nas etapas existentes; não são um workflow paralelo nem exigem documentos adicionais.
+
+| Integração | Contexto especializado |
+| --- | --- |
+| [Kiro](references/integrations/kiro.md) | Feature Specs, Bugfix Specs, design, tarefas e steering. |
+| [GitHub Spec Kit](references/integrations/spec-kit.md) | Constituição, spec, plan, tasks, analyze e implement. |
+| [Superpowers](references/integrations/superpowers.md) | Brainstorming, planos, TDD, execução delegada e revisão. |
+
+Exemplo de uso em um workflow existente:
+
+```text
+Aplique minimal-diff à etapa atual deste workflow.
+Consulte apenas a integração pertinente, preserve os requisitos aprovados
+e as verificações obrigatórias, e não reinicie etapas concluídas.
+```
+
+A integração é instrucional: o agente precisa carregar a skill e conseguir ler a referência. Não há hooks automáticos nem garantia de ativação em todas as ferramentas.
 
 ## Antipadrões combatidos
 
@@ -233,7 +284,7 @@ O planejamento define **o que** deve ser implementado. O agente executa a tarefa
 
 ## Definição da skill
 
-O arquivo [`SKILL.md`](./SKILL.md) contém a definição executável em formato de instruções, com 13 seções que cobrem missão, prioridades, inspeção, escopo, reutilização, restrições de implementação, duplicação, orçamento de complexidade, execução, validação, auditoria do diff, critérios de conclusão e relatório final.
+O arquivo [`SKILL.md`](./SKILL.md) contém a definição executável em formato de instruções, com 13 seções que cobrem missão, prioridades, inspeção, descoberta de workflow, controles por etapa, execução delegada, escopo e rastreabilidade, reutilização, restrições de implementação, duplicação, orçamento de complexidade, execução, validação, auditoria do diff, critérios de conclusão e relatório final.
 
 <details>
 <summary>Consultar a definição completa da skill</summary>
@@ -247,7 +298,8 @@ description: >
   menor diff funcionalmente correto possível. Previne overengineering,
   duplicação, abstrações prematuras, alterações fora do escopo, regressões e
   complexidade acidental. Utilize durante tarefas de implementação, manutenção,
-  correção de bugs e refatorações pontuais.
+  correção de bugs, refatorações pontuais, especificação, planejamento e revisão.
+  Adapta-se a workflows ativos como Kiro, GitHub Spec Kit e Superpowers.
 ---
 
 # Minimal Diff
@@ -290,6 +342,39 @@ Não presuma requisitos que não foram informados.
 
 Quando uma ambiguidade material afetar a implementação, solicite esclarecimento antes de tomar decisões irreversíveis.
 
+### 3.1. Workflow Discovery
+
+Identifique a etapa e o workflow efetivamente ativos a partir da solicitação, do contexto da sessão e dos artefatos relacionados à tarefa. A presença de diretórios ou skills instaladas, isoladamente, não comprova que um workflow está ativo.
+
+Carregue somente a referência correspondente, com caminho relativo à raiz desta skill:
+
+- Kiro Specs: [kiro.md](references/integrations/kiro.md).
+- GitHub Spec Kit: [spec-kit.md](references/integrations/spec-kit.md).
+- Superpowers: [superpowers.md](references/integrations/superpowers.md).
+
+Se não houver workflow ativo, utilize apenas este núcleo (standalone). Para workflows não contemplados, aplique as regras universais aos artefatos equivalentes. Se houver múltiplos frameworks, identifique o que conduz a etapa atual; carregue outra referência somente se a tarefa realmente depender dela. Não adivinhe o contexto nem inicialize um framework para descobri-lo.
+
+As referências complementam este núcleo, sem substituir as instruções obrigatórias do projeto. Se uma referência não estiver acessível, use as regras universais e informe a limitação.
+
+### 3.2. Controles por etapa
+
+Aplique somente os controles pertinentes à etapa atual, dentro do workflow existente:
+
+- **Scope Gate:** relacione cada requisito à solicitação original ou a uma restrição indispensável; identifique escopo especulativo antes de consolidar a especificação.
+- **Complexity Gate:** confronte decisões arquiteturais e tarefas com os requisitos; prefira estruturas existentes e elimine propostas sem necessidade demonstrável.
+- **Implementation Gate:** execute apenas as tarefas pertinentes e aplique as seções 4 a 10.
+- **Minimal Diff Gate:** aplique a seção 11 antes da entrega, inclusive sobre artefatos modificados pela tarefa.
+
+Não reinicie etapas concluídas, regenere artefatos válidos, duplique revisões ou crie documentos, hooks ou checklists apenas para aplicar estes controles.
+
+Preserve requisitos aprovados, invariantes, testes e etapas obrigatórias. Em caso de conflito material entre a política e um requisito ou plano aprovado, exponha o conflito e proponha uma simplificação para aprovação; não altere o contrato silenciosamente nem ignore uma obrigação.
+
+### 3.3. Execução delegada
+
+Se o workflow já utilizar subagentes, transmita a cada um o escopo, critérios de aceitação e as restrições pertinentes deste núcleo, incluindo a referência ativa quando necessária. Não crie subagentes apenas para aplicar esta skill.
+
+Revise as mudanças delegadas e o diff integrado para identificar duplicações, conflitos e alterações fora do escopo. A responsabilidade pela validação final permanece com o agente que coordena a tarefa.
+
 ## 4. Disciplina de escopo
 
 Cada alteração deve estar diretamente relacionada a:
@@ -300,6 +385,8 @@ Cada alteração deve estar diretamente relacionada a:
 - Uma validação ou teste necessário para demonstrar sua correção.
 
 Qualquer alteração que não se enquadre nesses critérios deve ser excluída.
+
+Mantenha a rastreabilidade entre intenção, requisitos, tarefas e alterações. Utilize identificadores existentes quando disponíveis; não invente IDs nem gere uma matriz de rastreabilidade apenas para cumprir esta regra.
 
 Problemas preexistentes e melhorias não relacionadas devem ser reportados separadamente, nunca corrigidos silenciosamente.
 
