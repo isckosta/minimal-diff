@@ -623,10 +623,10 @@ Os três cenários iniciais estão em [evals/evals.json](evals/evals.json), segu
 Valide cada resultado com o verificador independente (substitua `1` pelo ID do cenário e o caminho pelo workspace):
 
 ```bash
-python -B evals/verify.py 1 /caminho/do/workspace
-git -C /caminho/do/workspace status --short
-git -C /caminho/do/workspace diff HEAD
+python -B evals/verify.py 1 /caminho/do/workspace --baseline SHA_INICIAL > result.json
 ```
+
+O JSON registra a versão do formato, cenário, commit inicial, resultado funcional, arquivos alterados, linhas adicionadas/removidas, binários, manifests e caminhos fora do escopo (nos três cenários atuais, apenas `orders.py` é permitido). A comparação usa o estado final dos arquivos, incluindo alterações staged, unstaged e novos arquivos não ignorados pelo Git, sem modificar o índice real. Alterações ignoradas e qualidade semântica exigem revisão independente. O código de saída continua indicando sucesso ou falha funcional; métricas não substituem esse gate.
 
 Execute código gerado apenas em ambiente isolado, sem segredos. Revise também arquivos novos, incluindo os não rastreados pelo Git, e registre as asserções com evidências concretas. Correção funcional, regressões e segurança são critérios eliminatórios; somente depois compare arquivos/linhas modificados, duplicação, estruturas desnecessárias, tempo e tokens. Repita as execuções antes de generalizar resultados.
 

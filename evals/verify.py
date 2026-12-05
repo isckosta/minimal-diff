@@ -1,5 +1,10 @@
 """Independent functional checks for the orders fixture (run in an isolated environment)."""
 import argparse
+import json
+import subprocess
+import sys
+
+from diff_metrics import measure
 import importlib.util
 import unittest
 from pathlib import Path
@@ -8,11 +13,26 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("case", type=int, choices=(0, 1, 2, 3),
                     help="0 = baseline; 1-3 = eval ID")
 parser.add_argument("workspace", type=Path)
+parser.add_argument("--baseline", help="Initial Git commit; emit JSON metrics to stdout")
 args = parser.parse_args()
+sys.dont_write_bytecode = True
+report = None
+if args.baseline:
+    try:
+        baseline, metrics = measure(args.workspace, args.baseline, {"orders.py"})
+    except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+        parser.error(str(exc))
+    report = {"schema_version": 1, "case": args.case, "baseline": baseline,
+              "functional_passed": False, "metrics": metrics}
 
 spec = importlib.util.spec_from_file_location("orders", args.workspace / "orders.py")
 orders = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(orders)
+try:
+    spec.loader.exec_module(orders)
+except Exception:
+    if report is not None:
+        print(json.dumps(report))
+    raise
 
 SAMPLE = [
     {"id": 1, "status": "pending", "owner_id": 7},
@@ -69,4 +89,8 @@ class FeatureTests(unittest.TestCase):
 suite = unittest.defaultTestLoader.loadTestsFromTestCase(BaselineTests)
 if args.case:
     suite.addTest(FeatureTests(f"test_case_{args.case}"))
-raise SystemExit(0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1)
+passed = unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful()
+if report is not None:
+    report["functional_passed"] = passed
+    print(json.dumps(report))
+raise SystemExit(0 if passed else 1)
