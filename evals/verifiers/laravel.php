@@ -3,6 +3,7 @@
 require getenv('EVAL_VENDOR') . '/autoload.php';
 
 $container = new Illuminate\Container\Container();
+$container->singleton(Illuminate\Routing\Contracts\CallableDispatcher::class, Illuminate\Routing\CallableDispatcher::class);
 $router = new Illuminate\Routing\Router(new Illuminate\Events\Dispatcher($container), $container);
 (require $argv[1] . '/routes.php')($router);
 
