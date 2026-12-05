@@ -10,8 +10,8 @@ import unittest
 from pathlib import Path
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("case", type=int, choices=(0, 1, 2, 3),
-                    help="0 = baseline; 1-3 = eval ID")
+parser.add_argument("case", type=int, choices=range(6),
+                    help="0 = baseline; 1-5 = eval ID")
 parser.add_argument("workspace", type=Path)
 parser.add_argument("--baseline", help="Initial Git commit; emit JSON metrics to stdout")
 args = parser.parse_args()
@@ -19,11 +19,21 @@ sys.dont_write_bytecode = True
 report = None
 if args.baseline:
     try:
-        baseline, metrics = measure(args.workspace, args.baseline, {"orders.py"})
+        baseline, metrics = measure(args.workspace, args.baseline, { {4: "routes.php", 5: "validation.ts"}.get(args.case, "orders.py") })
     except (ValueError, OSError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
     report = {"schema_version": 1, "case": args.case, "baseline": baseline,
               "functional_passed": False, "metrics": metrics}
+
+if args.case in (4, 5):
+    verifier = Path(__file__).resolve().parent / "verifiers"
+    command = (["php", str(verifier / "laravel.php")] if args.case == 4
+               else ["node", "--experimental-strip-types", str(verifier / "typescript.mjs")])
+    passed = subprocess.run([*command, str(args.workspace.resolve())], stdout=sys.stderr).returncode == 0
+    if report is not None:
+        report["functional_passed"] = passed
+        print(json.dumps(report))
+    raise SystemExit(0 if passed else 1)
 
 spec = importlib.util.spec_from_file_location("orders", args.workspace / "orders.py")
 orders = importlib.util.module_from_spec(spec)

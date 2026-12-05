@@ -39,6 +39,32 @@
         "A validação de propriedade continua obrigatória para ambos os status.",
         "O diff não introduz novos serviços, dependências ou alterações sem relação com a autorização."
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "Adicione filtro opcional por status ao endpoint GET /orders em routes.php. Sem status, preserve a resposta. Status desconhecido retorna lista vazia. Preserve o isolamento por proprietário e o formato JSON.",
+      "expected_output": "Filtro no endpoint existente sem ampliar acesso.",
+      "files": [
+        "evals/fixtures/laravel/routes.php"
+      ],
+      "assertions": [
+        "O verificador HTTP do caso 4 passa.",
+        "O filtro existente por proprietário permanece obrigatório.",
+        "Não introduz serviços ou dependências desnecessários."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Corrija validateProfile em validation.ts para aceitar e rejeitar os mesmos emails que validateSignup. Preserve as assinaturas e o comportamento de cadastro.",
+      "expected_output": "Validação de perfil consistente com cadastro.",
+      "files": [
+        "evals/fixtures/typescript/validation.ts"
+      ],
+      "assertions": [
+        "O verificador do caso 5 passa.",
+        "Reutiliza isValidEmail sem duplicar a expressão regular.",
+        "Não altera contratos existentes."
+      ]
     }
   ]
 }

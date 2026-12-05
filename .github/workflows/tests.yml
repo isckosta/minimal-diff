@@ -21,6 +21,23 @@ jobs:
         run: python -m unittest discover -s tests -v
       - working-directory: minimal-diff
         run: python -B evals/verify.py 0 evals/fixtures
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer
+      - name: Install isolated Laravel components
+        run: |
+          mkdir -p "$RUNNER_TEMP/eval-deps"
+          composer --working-dir="$RUNNER_TEMP/eval-deps" require --no-interaction --no-progress illuminate/routing:12.0.0 illuminate/events:12.0.0
+      - name: Validate multilingual eval controls
+        working-directory: minimal-diff
+        env:
+          EVAL_VENDOR: ${{ runner.temp }}/eval-deps/vendor
+          EVAL_TYPESCRIPT: '1'
+        run: python -m unittest discover -s tests -p test_catalog.py -v
       - name: Validate Agent Skills format
         run: |
           python -m pip install "git+https://github.com/agentskills/agentskills.git@83021e2be457a9b6679148719c1f6074f0ad975e#subdirectory=skills-ref"
