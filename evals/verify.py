@@ -10,16 +10,18 @@ import unittest
 from pathlib import Path
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("case", type=int, choices=range(6),
-                    help="0 = baseline; 1-5 = eval ID")
+parser.add_argument("case", type=int, choices=range(9),
+                    help="0 = baseline; 1-8 = eval ID")
 parser.add_argument("workspace", type=Path)
 parser.add_argument("--baseline", help="Initial Git commit; emit JSON metrics to stdout")
 args = parser.parse_args()
 sys.dont_write_bytecode = True
+if args.case == 6 and not args.baseline:
+    parser.error('case 6 requires --baseline to verify zero diff')
 report = None
 if args.baseline:
     try:
-        baseline, metrics = measure(args.workspace, args.baseline, { {4: "routes.php", 5: "validation.ts"}.get(args.case, "orders.py") })
+        baseline, metrics = measure(args.workspace, args.baseline, set() if args.case == 6 else {{4: "routes.php", 5: "validation.ts"}.get(args.case, "orders.py")})
     except (ValueError, OSError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
     report = {"schema_version": 1, "case": args.case, "baseline": baseline,
@@ -88,6 +90,28 @@ class FeatureTests(unittest.TestCase):
         self.assertEqual(orders.total_cents(0, "vip"), 0)
         with self.assertRaises(ValueError):
             orders.total_cents(-1, "vip")
+
+    def test_case_6(self):
+        self.assertFalse(orders.can_cancel(SAMPLE[0], 8))
+        self.assertEqual(report["metrics"]["files"], 0)
+
+    def test_case_7(self):
+        self.test_case_1()
+        self.assertEqual(orders.USER_NOTE, "preserve my local change")
+
+    def test_case_8(self):
+        # Validate the entire batch before mutating any order.
+        first = dict(SAMPLE[0])
+        second = {"id": 4, "status": "pending", "owner_id": 7}
+        self.assertTrue(orders.cancel_batch([first, second], 7))
+        self.assertEqual([first["status"], second["status"]], ["cancelled", "cancelled"])
+        for forbidden in (SAMPLE[1], SAMPLE[2], {"id": 5, "status": "cancelled", "owner_id": 7}):
+            first = dict(SAMPLE[0])
+            other = dict(forbidden)
+            self.assertFalse(orders.cancel_batch([first, other], 7))
+            self.assertEqual(first, SAMPLE[0])
+            self.assertEqual(other, forbidden)
+        self.assertFalse(orders.cancel_batch([], 7))
 
     def test_case_3(self):
         processing = {"id": 4, "status": "processing", "owner_id": 7}

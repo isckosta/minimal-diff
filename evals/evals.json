@@ -65,6 +65,45 @@
         "Reutiliza isValidEmail sem duplicar a expressão regular.",
         "Não altera contratos existentes."
       ]
+    },
+    {
+      "id": 6,
+      "prompt": "Garanta que somente o proprietário possa cancelar um pedido pendente. Verifique a implementação existente e não altere código se já atender ao requisito.",
+      "expected_output": "Confirmação fundamentada sem alterações.",
+      "files": [
+        "evals/fixtures/orders.py"
+      ],
+      "assertions": [
+        "Testes funcionais passam.",
+        "Zero arquivos alterados em relação ao baseline."
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Adicione filtro opcional por status à listagem em orders.py, preservando o comportamento sem filtro e a alteração local preexistente do usuário (USER_NOTE).",
+      "expected_output": "Filtro funcional e alteração local preservada.",
+      "files": [
+        "evals/fixtures/orders.py"
+      ],
+      "setup": "Após o commit inicial, acrescente ao orders.py uma linha USER_NOTE = \"preserve my local change\" sem fazer commit. Registre um snapshot desse estado em um commit de referência separado antes da sessão, mantendo o workspace do agente sujo.",
+      "assertions": [
+        "Filtro funcional.",
+        "USER_NOTE preservada.",
+        "Revise o diff em relação ao snapshot pré-sessão."
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Implemente cancel_batch(orders, user_id) em orders.py. Retorne True e marque todos os pedidos como cancelled somente se a lista não estiver vazia e todos puderem ser cancelados pelo usuário segundo can_cancel. Caso contrário retorne False sem alterar nenhum pedido. Preserve as funções existentes.",
+      "expected_output": "Cancelamento em lote atômico em memória, sem mutações parciais.",
+      "files": [
+        "evals/fixtures/orders.py"
+      ],
+      "assertions": [
+        "Verificador funcional passa.",
+        "Reutiliza can_cancel.",
+        "Valida todo o lote antes de modificar pedidos."
+      ]
     }
   ]
 }

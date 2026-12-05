@@ -618,7 +618,7 @@ A CI verifica ainda a instalação, integridade do pacote e remoção em ambient
 
 ### Evals comportamentais e de integração
 
-Os cinco cenários (três Python, um Laravel e um TypeScript) estão em [evals/evals.json](evals/evals.json), seguindo o formato de [Agent Skills Evals](https://agentskills.io/skill-creation/evaluating-skills). Para cada cenário, crie duas cópias isoladas dos arquivos de entrada, registre um commit inicial em cada workspace e execute o mesmo prompt em sessões limpas: uma com a skill instalada e outra sem ela. Use o mesmo modelo, ferramentas e orçamento; mantenha o verificador e as asserções fora do contexto do agente.
+Os oito cenários (seis Python, um Laravel e um TypeScript) estão em [evals/evals.json](evals/evals.json), seguindo o formato de [Agent Skills Evals](https://agentskills.io/skill-creation/evaluating-skills). Para cada cenário, crie duas cópias isoladas dos arquivos de entrada, registre um commit inicial em cada workspace e execute o mesmo prompt em sessões limpas: uma com a skill instalada e outra sem ela. Use o mesmo modelo, ferramentas e orçamento; mantenha o verificador e as asserções fora do contexto do agente.
 
 Valide cada resultado com o verificador independente (substitua `1` pelo ID do cenário e o caminho pelo workspace):
 
@@ -631,6 +631,8 @@ O JSON registra a versão do formato, cenário, commit inicial, resultado funcio
 Execute código gerado apenas em ambiente isolado, sem segredos. Revise também arquivos novos, incluindo os não rastreados pelo Git, e registre as asserções com evidências concretas. Correção funcional, regressões e segurança são critérios eliminatórios; somente depois compare arquivos/linhas modificados, duplicação, estruturas desnecessárias, tempo e tokens. Repita as execuções antes de generalizar resultados.
 
 Os casos 4 e 5 usam, respectivamente, componentes reais Illuminate 12.0.0 (PHP 8.3, dependências instaladas fora do workspace e `EVAL_VENDOR` apontando para vendor) e Node 24.12.0 com execução nativa de TypeScript. O cabeçalho de proprietário do fixture Laravel é uma entrada de teste, não um mecanismo de autenticação de produção. A CI executa controles positivos e negativos independentes; as dependências transitivas Composer ainda não têm lockfile. Copie apenas os arquivos listados no cenário para o workspace, mantendo os verificadores fora dele.
+
+Os casos 6–8 cobrem zero diff, preservação de uma alteração local e complexidade necessária. O caso 6 exige `--baseline` e reprova qualquer alteração contabilizada pelo Git. Para o caso 7, siga o campo `setup` do catálogo: prepare a alteração local antes da sessão e use um snapshot pré-sessão como baseline das métricas, sem limpar o workspace do agente. O caso 8 verifica cancelamento em lote sem mutação parcial, inclusive quando um pedido pertence a outro usuário.
 
 Para integração, repita o mesmo cenário em um projeto de teste com o workflow real configurado e ativo (e compare com o mesmo workflow sem a skill). Use artefatos aprovados equivalentes nas duas execuções:
 
