@@ -636,6 +636,20 @@ Os casos 6–8 cobrem zero diff, preservação de uma alteração local e comple
 
 O [protocolo experimental A/B](evals/PROTOCOL.md) define preparação, repetição, registro e validação dos pares. Use `python evals/validate_runs.py results/*.json` para verificar a consistência dos registros antes de comparar resultados. Gere o relatório JSON com `python evals/report.py results/*.json > report.json`. O relatório separa configurações, inclui falhas e timeouts na taxa de sucesso e compara diffs apenas em pares conjuntamente aprovados. Mediana, mínimo, máximo e tamanho da amostra são registrados; qualidade semântica continua sujeita à revisão independente.
 
+### Piloto local com Codex CLI
+
+Use uma VM ou container descartável, sem acesso a arquivos pessoais ou segredos além da autenticação necessária ao agente. Configure um `CODEX_HOME` dedicado, sem skills ou instruções globais, e `EVAL_VENDOR` com as dependências Illuminate descritas acima. Instale Codex CLI, PHP 8.3, Node 24 e Git previamente. O checkout deve estar limpo; o diretório de saída deve ser novo e externo ao checkout.
+
+```bash
+# Apenas planeja 18 sessões; não chama o agente.
+python -B evals/run_codex.py --model MODELO --environment AMBIENTE --output /tmp/pilot-001
+
+# Autoriza chamadas reais e execução de código gerado no ambiente isolado.
+python -B evals/run_codex.py --model MODELO --environment AMBIENTE --output /tmp/pilot-001 --execute
+```
+
+O piloto cobre casos 1, 4 e 5, alterna a ordem A/B e registra eventos, workspaces, resultados e relatório JSON. Revise a ativação efetiva da skill nos eventos e a qualidade semântica antes de publicar evidências. O sandbox do Codex não isola o verificador Python/PHP/Node executado posteriormente; a VM/container é obrigatória. Não publique logs brutos sem revisão de dados sensíveis. Erros de infraestrutura interrompem a campanha e preservam registros parciais; não são resultados de eficácia. O executor não instala dependências nem autentica o agente.
+
 Para integração, repita o mesmo cenário em um projeto de teste com o workflow real configurado e ativo (e compare com o mesmo workflow sem a skill). Use artefatos aprovados equivalentes nas duas execuções:
 
 | Contexto | Evidência esperada |
