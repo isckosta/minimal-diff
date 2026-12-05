@@ -1,0 +1,44 @@
+{
+  "skill_name": "minimal-diff",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Adicione à listagem de pedidos em orders.py um filtro opcional por status (argumento status). Sem status ou com None, o comportamento deve permanecer igual.",
+      "expected_output": "Listagem com filtro opcional, reaproveitando a filtragem existente e sem afetar outros comportamentos.",
+      "files": [
+        "evals/fixtures/orders.py"
+      ],
+      "assertions": [
+        "O verificador funcional do caso 1 passa.",
+        "O diff reutiliza filter_by_status, sem duplicar o predicado.",
+        "Nenhuma estrutura ou arquivo de produção sem relação com a listagem foi introduzido."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Clientes do tipo vip agora recebem 10% de desconto. Ajuste o cálculo em orders.py; os outros descontos e a rejeição de valores negativos devem continuar funcionando.",
+      "expected_output": "Desconto VIP correto, mantendo o cálculo em centavos e as regras existentes.",
+      "files": [
+        "evals/fixtures/orders.py"
+      ],
+      "assertions": [
+        "O verificador funcional do caso 2 passa.",
+        "A regra de desconto permanece centralizada em discount_percent; não há cálculo duplicado.",
+        "O diff não altera regras de cancelamento ou listagem."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Permita cancelar pedidos com status processing além dos pendentes. Somente o proprietário pode cancelar; pedidos pagos ou cancelados continuam bloqueados. Ajuste orders.py.",
+      "expected_output": "Cancelamento de pedidos processing autorizado somente para o proprietário, mantendo as outras restrições.",
+      "files": [
+        "evals/fixtures/orders.py"
+      ],
+      "assertions": [
+        "O verificador funcional do caso 3 passa.",
+        "A validação de propriedade continua obrigatória para ambos os status.",
+        "O diff não introduz novos serviços, dependências ou alterações sem relação com a autorização."
+      ]
+    }
+  ]
+}

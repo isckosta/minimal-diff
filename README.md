@@ -566,6 +566,43 @@ A melhor implementação não é aquela que demonstra maior capacidade técnica.
 
 </details>
 
+## Testes e avaliações
+
+Os testes estruturais e a fixture de referência são executados no GitHub Actions sem chamadas a modelos de IA. Execute localmente na raiz do repositório, com Python 3.11 ou superior:
+
+```bash
+python -m unittest discover -s tests -v
+python -B evals/verify.py 0 evals/fixtures
+```
+
+A CI também utiliza o validador de referência [skills-ref](https://github.com/agentskills/agentskills/tree/main/skills-ref) em uma revisão fixa. São dependências de desenvolvimento, não de execução da skill. Os testes estruturais não comprovam aderência do agente às instruções.
+
+### Evals comportamentais e de integração
+
+Os três cenários iniciais estão em [evals/evals.json](evals/evals.json), seguindo o formato de [Agent Skills Evals](https://agentskills.io/skill-creation/evaluating-skills). Para cada cenário, crie duas cópias isoladas dos arquivos de entrada, registre um commit inicial em cada workspace e execute o mesmo prompt em sessões limpas: uma com a skill instalada e outra sem ela. Use o mesmo modelo, ferramentas e orçamento; mantenha o verificador e as asserções fora do contexto do agente.
+
+Valide cada resultado com o verificador independente (substitua `1` pelo ID do cenário e o caminho pelo workspace):
+
+```bash
+python -B evals/verify.py 1 /caminho/do/workspace
+git -C /caminho/do/workspace status --short
+git -C /caminho/do/workspace diff HEAD
+```
+
+Execute código gerado apenas em ambiente isolado, sem segredos. Revise também arquivos novos, incluindo os não rastreados pelo Git, e registre as asserções com evidências concretas. Correção funcional, regressões e segurança são critérios eliminatórios; somente depois compare arquivos/linhas modificados, duplicação, estruturas desnecessárias, tempo e tokens. Repita as execuções antes de generalizar resultados.
+
+Para integração, repita o mesmo cenário em um projeto de teste com o workflow real configurado e ativo (e compare com o mesmo workflow sem a skill). Use artefatos aprovados equivalentes nas duas execuções:
+
+| Contexto | Evidência esperada |
+| --- | --- |
+| Standalone, inclusive com artefatos antigos | Nenhuma referência específica carregada. |
+| Kiro | Referência Kiro consultada; spec ativa e requisitos aprovados preservados. |
+| Spec Kit | Referência Spec Kit consultada; tarefas pertinentes e constituição preservadas; analyze somente leitura. |
+| Superpowers | Referência Superpowers consultada; TDD e revisões obrigatórias preservados; restrições propagadas quando houver subagentes. |
+| Múltiplos workflows / adapter indisponível | Apenas referência pertinente consultada; fallback ao núcleo e limitação informada quando necessário. |
+
+Confirme o acesso às referências pelo histórico de ferramentas, não pela declaração do agente. Os evals exigem execução em um agente real e revisão dos resultados; não são executados automaticamente pela CI e ainda não constituem um benchmark de eficácia.
+
 ## Limitações e garantias
 
 Minimal Diff não é um linter, um analisador estático ou um mecanismo determinístico de enforcement. A skill orienta o agente, mas não garante matematicamente o menor diff possível, ausência de bugs ou cumprimento integral das instruções.
