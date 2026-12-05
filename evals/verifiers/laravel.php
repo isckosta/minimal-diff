@@ -3,7 +3,7 @@
 require getenv('EVAL_VENDOR') . '/autoload.php';
 
 $container = new Illuminate\Container\Container();
-$container->singleton(Illuminate\Routing\Contracts\CallableDispatcher::class, Illuminate\Routing\CallableDispatcher::class);
+$container->instance(Illuminate\Routing\Contracts\CallableDispatcher::class, new Illuminate\Routing\CallableDispatcher($container));
 $router = new Illuminate\Routing\Router(new Illuminate\Events\Dispatcher($container), $container);
 (require $argv[1] . '/routes.php')($router);
 
@@ -12,7 +12,7 @@ function check($container, $router, string $query, int $owner, array $expected):
     $container->instance(Illuminate\Http\Request::class, $request);
     $response = $router->dispatch($request);
     if ($response->getStatusCode() !== 200 || array_column(json_decode($response->getContent(), true, 512, JSON_THROW_ON_ERROR), 'id') !== $expected) {
-        throw new RuntimeException("Unexpected response for owner $owner, query $query");
+        throw new RuntimeException("Unexpected response for owner $owner, query $query: " . $response->getContent());
     }
 }
 
