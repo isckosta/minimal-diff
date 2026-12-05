@@ -47,3 +47,5 @@ O validador exige pares completos, configuração equivalente e IDs conhecidos. 
 ## Interpretação
 
 Compare primeiro taxa de sucesso funcional sobre todas as tentativas elegíveis, incluindo timeouts. Compare medianas de arquivos e linhas somente nos pares em que ambas as condições passaram no gate funcional; reporte quantos pares foram excluídos. Segurança e qualidade semântica exigem revisão independente. Não declare eficácia universal com uma amostra pequena. Não publique resultados fictícios como evidência.
+
+Gere o relatório determinístico com `python evals/report.py results/*.json > report.json`. Os grupos são separados por campanha, agente, modelo, revisão, ambiente e cenário. O delta pareado de linhas é treatment menos baseline; valores negativos indicam redução. Campos ausentes de escopo são contabilizados como não observados, não como evidência de conformidade. Tempo e tokens incluem todas as tentativas com medição disponível. A CI executa os testes do relatório sem chamadas a modelos.
