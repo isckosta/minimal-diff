@@ -24,4 +24,90 @@ jobs:
       - name: Validate Agent Skills format
         run: |
           python -m pip install "git+https://github.com/agentskills/agentskills.git@83021e2be457a9b6679148719c1f6074f0ad975e#subdirectory=skills-ref"
-          skills-ref validate minimal-diff
+          skills-ref validate minimal-diff/skills/minimal-diff
+
+  installation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Smoke test Skills CLI
+        shell: bash
+        env:
+          DO_NOT_TRACK: '1'
+          CI: 'true'
+        run: |
+          set -euo pipefail
+          source_dir="$GITHUB_WORKSPACE/skills/minimal-diff"
+          source="$GITHUB_WORKSPACE"
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            source="$GITHUB_REPOSITORY@$GITHUB_SHA"
+          fi
+          sandbox="$(mktemp -d)"
+          trap 'rm -rf "$sandbox"' EXIT
+          export HOME="$sandbox/home"
+          export XDG_CONFIG_HOME="$HOME/.config"
+          export XDG_DATA_HOME="$HOME/.local/share"
+          mkdir -p "$HOME" "$sandbox/project"
+          cd "$sandbox/project"
+          git init -q
+          skills() { npx --yes skills@1.10.1 "$@"; }
+
+          skills add "$source" --list | tee "$sandbox/discovery.log"
+          grep -q minimal-diff "$sandbox/discovery.log"
+
+          for scope in project global; do
+            flags=()
+            installed="$PWD/.agents/skills/minimal-diff"
+            if [[ "$scope" == global ]]; then
+              flags=(-g)
+              installed="$HOME/.agents/skills/minimal-diff"
+            fi
+            mkdir -p "$(dirname "$installed")/unrelated-skill"
+            printf 'keep\n' > "$(dirname "$installed")/unrelated-skill/marker"
+            for attempt in 1 2; do
+              skills add "$source" --skill minimal-diff -a codex -y --copy "${flags[@]}"
+              diff -r "$source_dir" "$installed"
+            done
+            skills remove minimal-diff -a codex -y "${flags[@]}"
+            test ! -e "$installed"
+            grep -qx keep "$(dirname "$installed")/unrelated-skill/marker"
+          done
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'chore(release): v')
+    needs: [structural, installation]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Publish annotated tag and GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          subject="${RELEASE_MESSAGE%%$'\n'*}"
+          tag="${subject#chore(release): }"
+          [[ "$tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            test "$(git cat-file -t "$tag")" = tag
+            test "$(git rev-parse "$tag^{commit}")" = "$GITHUB_SHA"
+          else
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' tag -a "$tag" "$GITHUB_SHA" -m "Minimal Diff $tag"
+            git push origin "refs/tags/$tag"
+          fi
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            notes="$(printf '%s\n' "$RELEASE_MESSAGE" | tail -n +2)"
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Minimal Diff $tag" --notes "$notes"
+          fi

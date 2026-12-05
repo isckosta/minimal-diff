@@ -4,32 +4,33 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+SKILL = ROOT / "skills/minimal-diff"
 
 
 class StructureTests(unittest.TestCase):
     def test_skill_metadata(self):
-        skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
         match = re.match(r"\A---\nname: minimal-diff\ndescription: >\n((?:  [^\n]+\n)+)---\n", skill)
         self.assertIsNotNone(match, "Expected the current SKILL.md frontmatter")
         self.assertLessEqual(len(" ".join(match.group(1).split())), 1024)
 
     def test_adapter_references(self):
-        skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         references = set(re.findall(r"\]\((references/integrations/[^)]+\.md)\)", skill))
         self.assertTrue({"kiro.md", "spec-kit.md", "superpowers.md"} <=
                         {Path(path).name for path in references})
         self.assertEqual(references, {
-            path.relative_to(ROOT).as_posix()
-            for path in (ROOT / "references/integrations").glob("*.md")
+            path.relative_to(SKILL).as_posix()
+            for path in (SKILL / "references/integrations").glob("*.md")
         })
         for path in references:
             with self.subTest(path=path):
-                self.assertTrue((ROOT / path).is_file())
-                self.assertIn(f"]({path})", readme)
+                self.assertTrue((SKILL / path).is_file())
+                self.assertIn(f"](skills/minimal-diff/{path})", readme)
 
     def test_readme_mirror(self):
-        skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertEqual(readme.count(f"```markdown\n{skill}```"), 1)
 

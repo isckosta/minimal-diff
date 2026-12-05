@@ -8,6 +8,12 @@
 
 > Menor diff. Menor complexidade. Mesmo requisito atendido.
 
+```bash
+npx skills add isckosta/minimal-diff
+```
+
+[Instalação e gerenciamento](#instalação) · [Releases](https://github.com/isckosta/minimal-diff/releases)
+
 Minimal Diff é uma política de minimização de complexidade, da especificação à revisão, independente de linguagem, framework, arquitetura, IDE ou agente de IA. Seu objetivo não é simplesmente escrever menos código, mas produzir o **menor diff funcionalmente correto, seguro, suficiente e coerente com o código existente**.
 
 ## O problema
@@ -143,23 +149,55 @@ A skill utiliza o formato aberto [Agent Skills](https://agentskills.io/specifica
 minimal-diff/
 ├── LICENSE
 ├── README.md
-├── SKILL.md
-└── references/
-    └── integrations/
-        ├── kiro.md
-        ├── spec-kit.md
-        └── superpowers.md
+├── skills/
+│   └── minimal-diff/
+│       ├── SKILL.md
+│       └── references/
+│           └── integrations/
+│               ├── kiro.md
+│               ├── spec-kit.md
+│               └── superpowers.md
+├── tests/
+├── evals/
+└── .github/workflows/
 ```
 
 Sem scripts, dependências externas de execução, templates, subagentes próprios ou configurações obrigatórias de ferramentas. O núcleo é a fonte de verdade; as três referências Markdown contêm apenas instruções específicas de cada workflow.
 
 ### Instalação
 
+Use o [Skills CLI](https://github.com/vercel-labs/skills) (Node.js 22.20 ou superior). Ele gerencia os diretórios de cada agente; nenhum instalador próprio é necessário.
+
+```bash
+# Projeto atual
+npx skills add isckosta/minimal-diff
+
+# Global, para todos os seus projetos (seleção interativa de agentes)
+npx skills add isckosta/minimal-diff -g
+
+# Agente específico, sem perguntas
+npx skills add isckosta/minimal-diff --skill minimal-diff -a codex -y
+
+# Versão estável fixada (sem acompanhar mudanças da main)
+npx skills add isckosta/minimal-diff@v1.0.0 --skill minimal-diff
+```
+
+Para instalar em outro agente, consulte a [lista oficial de identificadores](https://github.com/vercel-labs/skills/blob/main/docs/agents.md). Para atualizar ou desinstalar uma instalação por projeto:
+
+```bash
+npx skills update minimal-diff -p
+npx skills remove minimal-diff
+```
+
+Use `-g` para gerenciar instalações globais. Instalações fixadas em uma tag devem ser atualizadas explicitamente para outra versão. O diretório `skills/minimal-diff/` contém somente o núcleo e os adapters; testes e evals não integram o pacote instalado.
+
+#### Instalação manual (sem Node.js)
+
 1. Clone ou baixe este repositório.
-2. Copie `SKILL.md` e o diretório `references/` (preservando sua estrutura) para um diretório chamado `minimal-diff` na localização de skills indicada pelo seu agente. Consulte a documentação do ambiente para descobrir o diretório global ou de projeto apropriado.
+2. Copie o diretório `skills/minimal-diff/` inteiro para a localização de skills indicada pelo seu agente. Consulte a documentação do ambiente para descobrir o diretório global ou de projeto apropriado.
 3. Inicie ou recarregue a sessão do agente, caso necessário, e invoque a skill pelo nome ou pelo mecanismo de descoberta do ambiente.
 
-Em ambientes que não suportam Agent Skills, forneça o conteúdo de [`SKILL.md`](./SKILL.md) diretamente como instruções do agente ou contexto da tarefa. Forneça também a referência correspondente quando houver um workflow ativo e o agente não conseguir ler arquivos relativos. Não há um comando de instalação ou caminho universal para todos os agentes.
+Em ambientes que não suportam Agent Skills, forneça o conteúdo de [`SKILL.md`](./skills/minimal-diff/SKILL.md) diretamente como instruções do agente ou contexto da tarefa. Forneça também a referência correspondente quando houver um workflow ativo e o agente não conseguir ler arquivos relativos. Não há um comando de instalação ou caminho universal para todos os agentes.
 
 ### Uso
 
@@ -190,9 +228,9 @@ A skill foi estruturada sem dependência de ferramentas específicas, permitindo
 | GitHub Copilot | Agent Skill, em ambientes com suporte ao formato. |
 | Gemini CLI | Agent Skill, em ambientes com suporte ao formato. |
 | OpenCode | Agent Skill, em ambientes com suporte ao formato. |
-| Kiro | [Integração com Specs e Steering](references/integrations/kiro.md). |
-| GitHub Spec Kit | [Integração com requisitos, planejamento e execução](references/integrations/spec-kit.md). |
-| Superpowers | [Integração com skills, TDD e subagentes](references/integrations/superpowers.md). |
+| Kiro | [Integração com Specs e Steering](skills/minimal-diff/references/integrations/kiro.md). |
+| GitHub Spec Kit | [Integração com requisitos, planejamento e execução](skills/minimal-diff/references/integrations/spec-kit.md). |
+| Superpowers | [Integração com skills, TDD e subagentes](skills/minimal-diff/references/integrations/superpowers.md). |
 | Outros agentes | Instruções fornecidas diretamente no contexto. |
 
 A tabela descreve formas de integração pretendidas, não uma matriz de testes de compatibilidade. A portabilidade das instruções não garante que todos os agentes reconheçam automaticamente o arquivo ou obedeçam integralmente às regras. Essa é uma limitação inerente às instruções probabilísticas de modelos de IA.
@@ -250,9 +288,9 @@ Os controles se encaixam nas etapas existentes; não são um workflow paralelo n
 
 | Integração | Contexto especializado |
 | --- | --- |
-| [Kiro](references/integrations/kiro.md) | Feature Specs, Bugfix Specs, design, tarefas e steering. |
-| [GitHub Spec Kit](references/integrations/spec-kit.md) | Constituição, spec, plan, tasks, analyze e implement. |
-| [Superpowers](references/integrations/superpowers.md) | Brainstorming, planos, TDD, execução delegada e revisão. |
+| [Kiro](skills/minimal-diff/references/integrations/kiro.md) | Feature Specs, Bugfix Specs, design, tarefas e steering. |
+| [GitHub Spec Kit](skills/minimal-diff/references/integrations/spec-kit.md) | Constituição, spec, plan, tasks, analyze e implement. |
+| [Superpowers](skills/minimal-diff/references/integrations/superpowers.md) | Brainstorming, planos, TDD, execução delegada e revisão. |
 
 Invoque a skill desde a especificação ou na etapa atual de um workflow existente, sem iniciar um segundo fluxo. Exemplo:
 
@@ -284,7 +322,7 @@ A integração é instrucional: o agente precisa carregar a skill e conseguir le
 
 ## Definição da skill
 
-O arquivo [`SKILL.md`](./SKILL.md) contém a definição executável em formato de instruções, com 13 seções que cobrem missão, prioridades, inspeção, descoberta de workflow, controles por etapa, execução delegada, escopo e rastreabilidade, reutilização, restrições de implementação, duplicação, orçamento de complexidade, execução, validação, auditoria do diff, critérios de conclusão e relatório final.
+O arquivo [`SKILL.md`](./skills/minimal-diff/SKILL.md) contém a definição executável em formato de instruções, com 13 seções que cobrem missão, prioridades, inspeção, descoberta de workflow, controles por etapa, execução delegada, escopo e rastreabilidade, reutilização, restrições de implementação, duplicação, orçamento de complexidade, execução, validação, auditoria do diff, critérios de conclusão e relatório final.
 
 <details>
 <summary>Consultar a definição completa da skill</summary>
@@ -575,7 +613,7 @@ python -m unittest discover -s tests -v
 python -B evals/verify.py 0 evals/fixtures
 ```
 
-A CI também utiliza o validador de referência [skills-ref](https://github.com/agentskills/agentskills/tree/main/skills-ref) em uma revisão fixa. São dependências de desenvolvimento, não de execução da skill. Os testes estruturais não comprovam aderência do agente às instruções.
+A CI verifica ainda a instalação, integridade do pacote e remoção em ambiente isolado com Skills CLI. A CI também utiliza o validador de referência [skills-ref](https://github.com/agentskills/agentskills/tree/main/skills-ref) em uma revisão fixa. São dependências de desenvolvimento, não de execução da skill. Os testes estruturais não comprovam aderência do agente às instruções.
 
 ### Evals comportamentais e de integração
 
