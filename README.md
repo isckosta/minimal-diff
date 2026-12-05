@@ -634,6 +634,8 @@ Os casos 4 e 5 usam, respectivamente, componentes reais Illuminate 12.0.0 (PHP 8
 
 Os casos 6–8 cobrem zero diff, preservação de uma alteração local e complexidade necessária. O caso 6 exige `--baseline` e reprova qualquer alteração contabilizada pelo Git. Para o caso 7, siga o campo `setup` do catálogo: prepare a alteração local antes da sessão e use um snapshot pré-sessão como baseline das métricas, sem limpar o workspace do agente. O caso 8 verifica cancelamento em lote sem mutação parcial, inclusive quando um pedido pertence a outro usuário.
 
+O [protocolo experimental A/B](evals/PROTOCOL.md) define preparação, repetição, registro e validação dos pares. Use `python evals/validate_runs.py results/*.json` para verificar a consistência dos registros antes de comparar resultados.
+
 Para integração, repita o mesmo cenário em um projeto de teste com o workflow real configurado e ativo (e compare com o mesmo workflow sem a skill). Use artefatos aprovados equivalentes nas duas execuções:
 
 | Contexto | Evidência esperada |
