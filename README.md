@@ -5,6 +5,8 @@
 ![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-5865F2)
 ![Language agnostic](https://img.shields.io/badge/language-agnostic-64748b)
 ![Dependencies](https://img.shields.io/badge/runtime%20dependencies-0-22863a)
+[![Tests](https://github.com/isckosta/minimal-diff/actions/workflows/tests.yml/badge.svg)](https://github.com/isckosta/minimal-diff/actions/workflows/tests.yml)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 
 > Menor diff. Menor complexidade. Mesmo requisito atendido.
 
@@ -15,6 +17,13 @@ npx skills add isckosta/minimal-diff
 [Instalação e gerenciamento](#instalação) · [Releases](https://github.com/isckosta/minimal-diff/releases)
 
 Minimal Diff é uma política de minimização de complexidade, da especificação à revisão, independente de linguagem, framework, arquitetura, IDE ou agente de IA. Seu objetivo não é simplesmente escrever menos código, mas produzir o **menor diff funcionalmente correto, seguro, suficiente e coerente com o código existente**.
+
+## Status do projeto
+
+- **Versão estável atual:** v1.0.0.
+- **Validado:** estrutura da skill, catálogo de evals e infraestrutura de medição de diffs, cobertos por testes automatizados.
+- **Ainda não validado:** eficácia da skill em execuções reais de agentes. O piloto comparativo (com × sem skill) está preparado, mas os resultados ainda não foram publicados — até lá, nenhuma alegação de eficácia deve ser feita.
+- **Roadmap:** veja [ROADMAP.md](ROADMAP.md).
 
 ## O problema
 
