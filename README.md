@@ -23,7 +23,6 @@ Minimal Diff é uma política de minimização de complexidade, da especificaç�
 - **Versão estável atual:** v1.0.0.
 - **Validado:** estrutura da skill, catálogo de evals e infraestrutura de medição de diffs, cobertos por testes automatizados.
 - **Ainda não validado:** eficácia da skill em execuções reais de agentes. O piloto comparativo (com × sem skill) está preparado, mas os resultados ainda não foram publicados — até lá, nenhuma alegação de eficácia deve ser feita.
-- **Roadmap:** veja [ROADMAP.md](ROADMAP.md).
 
 ## O problema
 

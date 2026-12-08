@@ -14,8 +14,8 @@ e o versionamento segue [SemVer](https://semver.org/lang/pt-BR/).
 - Protocolo reproduzível de avaliação pareada (com × sem skill) e geração de
   relatórios comparativos.
 - Runner local opt-in do piloto com Codex.
-- Documentação de projeto: `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`,
-  `ROADMAP.md` e templates de issue/PR.
+- Documentação de projeto: `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`
+  e templates de issue/PR.
 
 ### Corrigido
 
