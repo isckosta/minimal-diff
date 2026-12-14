@@ -31,6 +31,24 @@ class CatalogTests(unittest.TestCase):
             target.write_text(mutation(correct))
             self.assertNotEqual(run().returncode, 0, "Regression must fail")
 
+    def test_case_1(self):
+        self.check_case(1, ".", "orders.py",
+                        "def list_orders(orders):\n    return list(orders)",
+                        "def list_orders(orders, status=None):\n    return list(orders) if status is None else filter_by_status(orders, status)",
+                        lambda text: text.replace("filter_by_status(orders, status)", "list(orders)"))
+
+    def test_case_2(self):
+        self.check_case(2, ".", "orders.py",
+                        'return 5 if customer_type == "member" else 0',
+                        'return 10 if customer_type == "vip" else 5 if customer_type == "member" else 0',
+                        lambda text: text.replace("return 10 if", "return 5 if"))
+
+    def test_case_3(self):
+        self.check_case(3, ".", "orders.py",
+                        'order["status"] == "pending"',
+                        'order["status"] in ("pending", "processing")',
+                        lambda text: text.replace('order["owner_id"] == user_id and ', ""))
+
     @unittest.skipUnless(os.environ.get("EVAL_VENDOR") and shutil.which("php"), "Requires Illuminate dependencies")
     def test_laravel(self):
         self.check_case(4, "laravel", "routes.php",
