@@ -17,6 +17,14 @@ e o versionamento segue [SemVer](https://semver.org/lang/pt-BR/).
 - Documentação de projeto: `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`
   e templates de issue/PR.
 
+### Removido
+
+- Espelho integral do `SKILL.md` no README e os testes estruturais redundantes
+  com o validador oficial `skills-ref`; o README passa a apontar para a fonte
+  única da definição. O job de instalação da Skills CLI sai do caminho de cada
+  push/PR e passa a rodar manualmente, semanalmente e no release. Controles
+  positivo/negativo foram adicionados aos verificadores dos casos 1, 2 e 3.
+
 ### Corrigido
 
 - Verificador Laravel: bind do dispatcher chamável, da requisição HTTP atual
