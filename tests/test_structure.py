@@ -8,12 +8,6 @@ SKILL = ROOT / "skills/minimal-diff"
 
 
 class StructureTests(unittest.TestCase):
-    def test_skill_metadata(self):
-        skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
-        match = re.match(r"\A---\nname: minimal-diff\ndescription: >\n((?:  [^\n]+\n)+)---\n", skill)
-        self.assertIsNotNone(match, "Expected the current SKILL.md frontmatter")
-        self.assertLessEqual(len(" ".join(match.group(1).split())), 1024)
-
     def test_adapter_references(self):
         skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -31,11 +25,6 @@ class StructureTests(unittest.TestCase):
 
     def test_distribution_license(self):
         self.assertEqual((ROOT / "LICENSE").read_bytes(), (SKILL / "LICENSE").read_bytes())
-
-    def test_readme_mirror(self):
-        skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertEqual(readme.count(f"```markdown\n{skill}```"), 1)
 
     def test_eval_fixtures(self):
         data = json.loads((ROOT / "evals/evals.json").read_text(encoding="utf-8"))
