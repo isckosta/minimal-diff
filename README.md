@@ -14,7 +14,7 @@
 npx skills add isckosta/minimal-diff
 ```
 
-[Instalação e gerenciamento](#instalação) · [Releases](https://github.com/isckosta/minimal-diff/releases)
+[English](./README.en.md) · [Instalação e gerenciamento](#instalação) · [Releases](https://github.com/isckosta/minimal-diff/releases)
 
 Minimal Diff é uma política de minimização de complexidade, da especificação à revisão, independente de linguagem, framework, arquitetura, IDE ou agente de IA. Seu objetivo não é simplesmente escrever menos código, mas produzir o **menor diff funcionalmente correto, seguro, suficiente e coerente com o código existente**.
 

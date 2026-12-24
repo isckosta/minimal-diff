@@ -55,7 +55,7 @@ class CatalogTests(unittest.TestCase):
                         "return new ", "if ($request->query('status') !== null) {\n            $orders = $orders->where('status', $request->query('status'))->values();\n        }\n        return new ",
                         lambda text: text.replace("->where('owner_id', (int) $request->header('X-Test-Owner'))", ""))
 
-    @unittest.skipUnless(os.environ.get("EVAL_TYPESCRIPT") == "1", "Requires Node 24")
+    @unittest.skipUnless(os.environ.get("EVAL_TYPESCRIPT") == "1", "Requires EVAL_TYPESCRIPT=1 (Node 22.18+ or 24)")
     def test_typescript(self):
         self.check_case(5, "typescript", "validation.ts",
                         "email.includes('@')", "isValidEmail(email)",
